@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Civic Copilot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f6f9;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"] {
+            width: 60%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            width: 20%;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0px 0px 8px rgba(0,0,0,0.1);
+        }
+
+        .summary {
+            background: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 8px rgba(0,0,0,0.1);
+        }
+
+        .charts {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Civic Copilot – AI Civic Intelligence Dashboard</h1>
+
+<form method="POST">
+    <input type="text" name="query" placeholder="Ask about complaints (e.g., Noise in South Baltimore)">
+    <button type="submit">Search</button>
+</form>
+
+{% if analytics %}
+
+<div class="cards">
+    <div class="card">
+        <h3>Total Records</h3>
+        <p>{{ analytics.total }}</p>
+    </div>
+    <div class="card">
+        <h3>Resolution Rate</h3>
+        <p>{{ analytics.resolution_rate }}%</p>
+    </div>
+    <div class="card">
+        <h3>Top Agency</h3>
+        <p>{{ analytics.common_agency }}</p>
+    </div>
+    <div class="card">
+        <h3>Top Issue</h3>
+        <p>{{ analytics.common_type }}</p>
+    </div>
+</div>
+
+{% endif %}
+
+{% if summary %}
+<div class="summary">
+    <h2>AI Insight Summary</h2>
+    <p>{{ summary }}</p>
+</div>
+{% endif %}
+{% if context %}
+<div class="summary">
+    <h2>Performance Evaluation</h2>
+
+    {% if context.performance_status == "risk" %}
+        <h3 style="color: red;">🔴 Performance Risk Detected</h3>
+        <p>Local resolution rate is below the city average. Service efficiency may require attention.</p>
+    {% else %}
+        <h3 style="color: green;">🟢 Service Performance Healthy</h3>
+        <p>Local resolution rate is performing at or above the city average.</p>
+    {% endif %}
+
+</div>
+{% endif %}
+
+
+<div class="charts">
+    <h2>Analytics Visualizations</h2>
+
+    <img src="{{ url_for('static', filename='chart.png') }}" width="500">
+    <br><br>
+    <img src="{{ url_for('static', filename='trend.png') }}" width="500">
+</div>
+
+{% if results %}
+<h2>Top Matching Records</h2>
+<table>
+    <tr>
+        <th>Service Type</th>
+        <th>Neighborhood</th>
+        <th>Outcome</th>
+        <th>Created Date</th>
+    </tr>
+
+    {% for row in results %}
+    <tr>
+        <td>{{ row.SRType }}</td>
+        <td>{{ row.Neighborhood }}</td>
+        <td>{{ row.Outcome }}</td>
+        <td>{{ row.CreatedDate }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+</body>
+</html>
