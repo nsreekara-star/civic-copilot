@@ -1,35 +1,63 @@
-<h1>City of Montgomery Complaint Analytics</h1>
+<!DOCTYPE html>
+<html>
+<head>
+<title>Montgomery Analytics</title>
+<style>
+body{font-family:Segoe UI;background:#f4f6fb;margin:0;}
+.header{background:linear-gradient(90deg,#1a73e8,#4a90e2);color:white;padding:25px;text-align:center;}
+.card{background:white;margin:20px;padding:20px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08);}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:10px;border-bottom:1px solid #eee;}
+th{background:#f5f7ff;}
+.loader{
+    display:none;
+    border:6px solid #f3f3f3;
+    border-radius:50%;
+    border-top:6px solid #1a73e8;
+    width:30px;height:30px;
+    animation:spin 1s linear infinite;
+    margin:auto;
+}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="header"><h1>Montgomery Civic Analytics</h1></div>
 
-<img src="/{{bar_chart}}" width="600">
+<div class="card">
+<h2>Top Civic Complaints — Montgomery</h2>
+<div id="loader" class="loader"></div>
+<img src="/{{ bar_chart }}" width="700">
+</div>
 
-<img src="/{{pie_chart}}" width="400">
+<div class="card">
+<h2>Complaint Distribution</h2>
+<img src="/{{ pie_chart }}" width="500">
+</div>
 
-<h2>Complaint Records</h2>
-
-<table border="1">
-
-<tr>
-<th>ID</th>
-<th>Type</th>
-<th>Agency</th>
-<th>Status</th>
-</tr>
-
+<div class="card">
+<h3>Sample Complaint Records</h3>
+<table>
+<tr><th>ID</th><th>Type</th><th>Agency</th><th>Status</th></tr>
 {% for row in table_data %}
-
 <tr>
 <td>{{row.SRRecordID}}</td>
 <td>{{row.SRType}}</td>
 <td>{{row.Agency}}</td>
 <td>{{row.SRStatus}}</td>
 </tr>
-
 {% endfor %}
-
 </table>
+</div>
 
-<br>
+<div style="text-align:center; margin:40px;">
+<a href="/"><button style="padding:12px 25px;background:#1a73e8;color:white;border:none;border-radius:6px;font-size:16px;cursor:pointer;">⬅ Back to Home</button></a>
+</div>
 
-<a href="/">
-<button>Back to Home</button>
-</a>
+<script>
+window.onload = function(){
+    document.getElementById('loader').style.display='none';
+};
+</script>
+</body>
+</html>
