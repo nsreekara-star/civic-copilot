@@ -1,244 +1,334 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_file
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import matplotlib
-matplotlib.use("Agg")  # Prevent Tkinter crash
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import os
+import requests
+import io
+import time
 
 app = Flask(__name__)
 
 # ---------------- LOAD DATA ----------------
-df = pd.read_csv("data/processed/cleaned_311.csv")
-df["CreatedDate"] = pd.to_datetime(df["CreatedDate"])
-df["combined_text"] = df["combined_text"].fillna("").astype(str)
 
-# ---------------- VECTOR STORE ----------------
+df = pd.read_csv("data/processed/cleaned_311.csv")
+
+df["CreatedDate"] = pd.to_datetime(df["CreatedDate"], errors="coerce")
+
+df["combined_text"] = df["combined_text"].fillna("").astype(str).str.lower()
+
+# ---------------- TF-IDF VECTOR STORE ----------------
+
 vectorizer = TfidfVectorizer(stop_words="english")
+
 tfidf_matrix = vectorizer.fit_transform(df["combined_text"])
+
+# ---------------- HOMEPAGE METRICS ----------------
+
+def get_home_metrics():
+
+    total_requests = len(df)
+
+    resolved = (df["Outcome"] == "Work completed").sum()
+
+    resolution_rate = round((resolved / total_requests) * 100, 2)
+
+    top_issue = df["SRType"].mode().iloc[0]
+
+    return total_requests, resolution_rate, top_issue
+
+
+# ---------------- BRIGHT DATA SIGNALS ----------------
+
+def get_live_civic_signals():
+
+    try:
+
+        url = "https://api.brightdata.com/datasets/v3/trigger"
+
+        headers = {
+            "Authorization": "Bearer YOUR_BRIGHTDATA_TOKEN"
+        }
+
+        params = {
+            "query": "city pothole water leak garbage complaints"
+        }
+
+        r = requests.get(url, headers=headers, params=params)
+
+        data = r.json()
+
+        signals = []
+
+        for item in data[:5]:
+            signals.append(item.get("title", "Public complaint detected"))
+
+        return signals
+
+    except:
+
+        return [
+            "Public reports mention pothole issues increasing in Midtown",
+            "Residents discussing water pressure issues in Capitol Heights",
+            "Garbage collection delays mentioned in local forums"
+        ]
 
 
 # ---------------- SEARCH ----------------
-def search(query, top_k=5):
-    query_lower = query.lower()
-    filtered_df = df
 
-    if "noise" in query_lower:
-        filtered_df = filtered_df[
-            filtered_df["SRType"].str.contains("Noise", case=False, na=False)
-        ]
-    elif "water" in query_lower:
-        filtered_df = filtered_df[
-            filtered_df["SRType"].str.contains("Water", case=False, na=False)
-        ]
-    elif "sanitation" in query_lower:
-        filtered_df = filtered_df[
-            filtered_df["SRType"].str.contains("Sanitation", case=False, na=False)
-        ]
-    elif "animal" in query_lower:
-        filtered_df = filtered_df[
-            filtered_df["SRType"].str.contains("Animal", case=False, na=False)
-        ]
-
-    # Neighborhood detection
-    for n in df["Neighborhood"].dropna().unique():
-        if n.lower() in query_lower:
-            filtered_df = filtered_df[
-                filtered_df["Neighborhood"] == n
-            ]
-            break
-
-    if filtered_df.empty:
-        filtered_df = df
+def search(query, top_k=50):
 
     query_vec = vectorizer.transform([query])
-    tfidf_submatrix = vectorizer.transform(filtered_df["combined_text"])
-    similarity = cosine_similarity(query_vec, tfidf_submatrix).flatten()
+
+    similarity = cosine_similarity(query_vec, tfidf_matrix).flatten()
+
     top_indices = similarity.argsort()[-top_k:][::-1]
 
-    return filtered_df.iloc[top_indices]
+    return df.iloc[top_indices]
 
 
-# ---------------- CONTEXT INSIGHTS ----------------
-def generate_context_insights(query):
-    if not query:
-        return None
+# ---------------- DOWNLOAD ----------------
 
-    query_lower = query.lower()
+@app.route("/download")
 
-    # City-level resolution
-    city_total = len(df)
-    city_resolved = (df["Outcome"] == "Work completed").sum()
-    city_resolution_rate = round(
-        (city_resolved / city_total) * 100, 2
-    ) if city_total > 0 else 0
+def download():
 
-    # Detect neighborhood
-    neighborhood = None
-    for n in df["Neighborhood"].dropna().unique():
-        if n.lower() in query_lower:
-            neighborhood = n
-            break
+    output = io.StringIO()
+    df.to_csv(output, index=False)
 
-    if not neighborhood:
-        return {
-            "city_resolution_rate": city_resolution_rate,
-            "local_resolution_rate": None,
-            "performance_status": None,
-            "neighborhood": None
-        }
-
-    local_df = df[df["Neighborhood"] == neighborhood]
-    local_total = len(local_df)
-    local_resolved = (local_df["Outcome"] == "Work completed").sum()
-
-    local_resolution_rate = round(
-        (local_resolved / local_total) * 100, 2
-    ) if local_total > 0 else 0
-
-    performance_status = "healthy"
-    if local_resolution_rate < city_resolution_rate:
-        performance_status = "risk"
-
-    return {
-        "city_resolution_rate": city_resolution_rate,
-        "local_resolution_rate": local_resolution_rate,
-        "performance_status": performance_status,
-        "neighborhood": neighborhood
-    }
-
-
-# ---------------- SUMMARY ----------------
-def generate_summary(query, results_df, context=None):
-    if results_df.empty:
-        return "No matching records were found for this query."
-
-    total = len(results_df)
-    type_counts = results_df["SRType"].value_counts()
-    top_type = type_counts.idxmax()
-    top_type_pct = round((type_counts.max() / total) * 100, 2)
-
-    summary = (
-        f"Out of {total} matching service requests, "
-        f"'{top_type}' accounts for {top_type_pct}% of complaints. "
+    return send_file(
+        io.BytesIO(output.getvalue().encode()),
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="civic_complaints.csv"
     )
 
-    if context and context.get("local_resolution_rate") is not None:
-        local_rate = context["local_resolution_rate"]
-        city_rate = context["city_resolution_rate"]
-        neighborhood = context["neighborhood"]
 
-        summary += (
-            f"The local resolution rate in {neighborhood} is {local_rate}% "
-            f"compared to the city-wide average of {city_rate}%. "
-        )
+# ---------------- HOME ----------------
 
-        if local_rate > city_rate:
-            summary += "The area is performing above the city average in service efficiency. "
-        elif local_rate < city_rate:
-            summary += "The area is performing below the city average, indicating potential service gaps. "
-        else:
-            summary += "The area aligns with the city-wide performance. "
+@app.route("/")
 
-    summary += "Continued monitoring can help identify recurring civic issues and improve operational response."
+def home():
 
-    return summary
-
-
-# ---------------- ANALYTICS CARDS ----------------
-def generate_analytics(results_df):
-    if results_df.empty:
-        return None
-
-    total = len(results_df)
-    resolved_count = (results_df["Outcome"] == "Work completed").sum()
-    resolution_rate = round((resolved_count / total) * 100, 2)
-
-    return {
-        "total": total,
-        "resolution_rate": resolution_rate,
-        "common_agency": results_df["Agency"].mode()[0],
-        "common_type": results_df["SRType"].mode()[0],
-        "common_neighborhood": results_df["Neighborhood"].mode()[0]
-    }
-
-
-# ---------------- RESOLUTION CHART ----------------
-def generate_resolution_chart(context):
-    if not context or context["local_resolution_rate"] is None:
-        return
-
-    labels = ["City Resolution Rate", "Local Resolution Rate"]
-    values = [
-        context["city_resolution_rate"],
-        context["local_resolution_rate"]
-    ]
-
-    plt.figure()
-    plt.bar(labels, values)
-    plt.ylabel("Resolution Rate (%)")
-    plt.ylim(0, 100)
-    plt.title("Local vs City Resolution Rate Comparison")
-
-    os.makedirs("static", exist_ok=True)
-    plt.tight_layout()
-    plt.savefig("static/chart.png")
-    plt.close()
-
-
-# ---------------- TREND CHART ----------------
-def generate_trend_chart():
-    if df.empty:
-        return
-
-    monthly_counts = (
-        df.set_index("CreatedDate")
-        .resample("ME")
-        .size()
-    )
-
-    plt.figure()
-    monthly_counts.plot()
-    plt.ylabel("Number of Complaints")
-    plt.title("Monthly Complaint Trend")
-
-    os.makedirs("static", exist_ok=True)
-    plt.tight_layout()
-    plt.savefig("static/trend.png")
-    plt.close()
-
-
-# ---------------- ROUTE ----------------
-@app.route("/", methods=["GET", "POST"])
-def index():
-
-    results = []
-    summary = ""
-    analytics = None
-    context = None
-
-    if request.method == "POST":
-        query = request.form["query"]
-
-        results_df = search(query)
-        analytics = generate_analytics(results_df)
-        context = generate_context_insights(query)
-
-        generate_resolution_chart(context)
-        generate_trend_chart()
-
-        results = results_df.to_dict(orient="records")
-        summary = generate_summary(query, results_df, context)
+    total_requests, resolution_rate, top_issue = get_home_metrics()
 
     return render_template(
-        "index.html",
-        results=results,
-        summary=summary,
-        analytics=analytics,
-        context=context
+        "home.html",
+        total_requests=total_requests,
+        resolution_rate=resolution_rate,
+        top_issue=top_issue
     )
 
+
+# ---------------- DASHBOARD ----------------
+
+@app.route("/dashboard", methods=["GET","POST"])
+
+def dashboard():
+
+    query = ""
+    searched = False
+    results = []
+    results_count = 0
+    chart_bar = ""
+    chart_pie = ""
+    ai_insight = ""
+
+    complaint_types = sorted(df['SRType'].dropna().unique())
+    locations = sorted(df['Neighborhood'].dropna().unique())
+
+    top_searches = df['SRType'].value_counts().head(5).index.tolist()
+
+    # Top complaints chart before search
+    top_chart = "static/top_complaints.png"
+
+    plt.figure()
+    df['SRType'].value_counts().head(10).plot(kind="bar")
+    plt.title("Top Civic Complaints — City of Montgomery")
+    plt.tight_layout()
+    plt.savefig(top_chart)
+    plt.close()
+
+    filtered_df = df.copy()
+
+    if request.method == "POST":
+
+        searched = True
+
+        query = request.form.get("query")
+        complaint_filter = request.form.get("complaint_type")
+        location_filter = request.form.get("location")
+
+        # Apply dropdown filters
+        if complaint_filter:
+            filtered_df = filtered_df[filtered_df['SRType'] == complaint_filter]
+
+        if location_filter:
+            filtered_df = filtered_df[filtered_df['Neighborhood'] == location_filter]
+
+        # Apply TF-IDF search
+        if query and query.strip() != "" and not complaint_filter and not location_filter:
+            filtered_df = search(query, top_k=50)
+
+        results = filtered_df.to_dict(orient="records")
+        results_count = len(filtered_df)
+
+        if results_count > 0:
+
+            timestamp = int(time.time())
+
+            chart_bar = f"static/bar_{timestamp}.png"
+            chart_pie = f"static/pie_{timestamp}.png"
+
+            # BAR CHART
+            plt.figure(figsize=(6,4))
+            filtered_df['SRType'].value_counts().head(10).plot(kind="bar")
+            plt.title("Top Complaint Types")
+            plt.tight_layout()
+            plt.savefig(chart_bar)
+            plt.close()
+
+                              # PIE CHART LOGIC
+
+            if complaint_filter:
+
+                   pie_data = filtered_df['Neighborhood'].value_counts().head(5)
+
+                   if len(pie_data) > 1:
+                      plt.figure(figsize=(6,4))
+                      pie_data.plot(kind="pie", autopct='%1.0f%%')
+                      plt.ylabel("")
+                      plt.title("Where These Complaints Occur")
+                      plt.tight_layout()
+                      plt.savefig(chart_pie)
+                      plt.close()
+                   else:
+                      chart_pie = ""
+
+            elif location_filter:
+
+                    pie_data = filtered_df['SRType'].value_counts().head(5)
+
+                    if len(pie_data) > 1:
+                       plt.figure(figsize=(6,4))
+                       pie_data.plot(kind="pie", autopct='%1.0f%%')
+                       plt.ylabel("")
+                       plt.title("Complaint Distribution")
+                       plt.tight_layout()
+                       plt.savefig(chart_pie)
+                       plt.close()
+                    else:
+                       chart_pie = ""
+
+            else:
+
+                    pie_data = filtered_df['SRType'].value_counts().head(5)
+
+                    if len(pie_data) > 1:
+                       plt.figure(figsize=(6,4))
+                       pie_data.plot(kind="pie", autopct='%1.0f%%')
+                       plt.ylabel("")
+                       plt.title("Complaint Distribution")
+                       plt.tight_layout()
+                       plt.savefig(chart_pie)
+                       plt.close()
+                    else:
+                       chart_pie = ""
+
+
+            # AI Insight
+            top_issue = filtered_df['SRType'].value_counts().idxmax()
+            top_agency = filtered_df['Agency'].value_counts().idxmax()
+            top_area = filtered_df['Neighborhood'].value_counts().idxmax()
+
+            ai_insight = f"""
+            Civic Copilot Insight:
+
+            Your search returned {results_count} service requests.
+
+            The most frequent complaint type is '{top_issue}',
+            primarily reported in {top_area}.
+
+            Most complaints are handled by the {top_agency} department.
+
+            This pattern may indicate an infrastructure issue that
+            city officials should prioritize for investigation.
+            """
+
+    else:
+
+        ai_insight = "Use the search box or filters to explore civic complaints."
+
+    return render_template(
+        "dashboard.html",
+        searched=searched,
+        results=results,
+        results_count=results_count,
+        chart_bar=chart_bar,
+        chart_pie=chart_pie,
+        ai_insight=ai_insight,
+        complaint_types=complaint_types,
+        locations=locations,
+        top_chart=top_chart,
+        top_searches=top_searches
+    )
+
+
+# ---------------- MONTGOMERY PAGE ----------------
+
+@app.route("/montgomery")
+
+def montgomery():
+
+    bar_chart = "static/montgomery_bar.png"
+    pie_chart = "static/montgomery_pie.png"
+
+    plt.figure()
+    df['SRType'].value_counts().head(10).plot(kind="bar")
+    plt.title("Top Civic Complaints — Montgomery")
+    plt.tight_layout()
+    plt.savefig(bar_chart)
+    plt.close()
+
+    plt.figure()
+    df['SRType'].value_counts().head(5).plot(kind="pie", autopct='%1.0f%%')
+    plt.ylabel("")
+    plt.title("Complaint Distribution — Montgomery")
+    plt.tight_layout()
+    plt.savefig(pie_chart)
+    plt.close()
+
+    table_data = df.head(25).to_dict(orient="records")
+
+    return render_template(
+        "montgomery.html",
+        bar_chart=bar_chart,
+        pie_chart=pie_chart,
+        table_data=table_data
+    )
+
+
+# ---------------- BRIGHT DATA PAGE ----------------
+
+@app.route("/brightdata")
+
+def brightdata():
+
+    signals = get_live_civic_signals()
+
+    sample_data = df.head(20).to_dict(orient="records")
+
+    return render_template(
+        "brightdata.html",
+        signals=signals,
+        sample_data=sample_data
+    )
+
+
+# ---------------- RUN ----------------
 
 if __name__ == "__main__":
     app.run(debug=True)

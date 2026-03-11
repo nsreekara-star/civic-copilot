@@ -1,0 +1,35 @@
+<h1>City of Montgomery Complaint Analytics</h1>
+
+<img src="/{{bar_chart}}" width="600">
+
+<img src="/{{pie_chart}}" width="400">
+
+<h2>Complaint Records</h2>
+
+<table border="1">
+
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Agency</th>
+<th>Status</th>
+</tr>
+
+{% for row in table_data %}
+
+<tr>
+<td>{{row.SRRecordID}}</td>
+<td>{{row.SRType}}</td>
+<td>{{row.Agency}}</td>
+<td>{{row.SRStatus}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<a href="/">
+<button>Back to Home</button>
+</a>

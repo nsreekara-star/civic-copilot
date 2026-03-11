@@ -1,127 +1,143 @@
 # Civic Copilot
 
-AI-powered civic insights platform built for the **Worldwide Vibes Hackathon 2026**.
-
-Civic Copilot analyzes city 311 service request data and allows users to ask questions in natural language to understand civic issues, resolution efficiency, and community trends.
-
-Instead of manually exploring large datasets, users can simply type questions like:
-
-* "Noise complaints in South Baltimore"
-* "Water issues in downtown"
-* "Sanitation problems in my neighborhood"
-
-The system retrieves relevant civic records, summarizes the findings, and visualizes patterns through charts.
-
----
+**AI-Assisted Civic Complaint Intelligence Platform**
 
 ## Problem
 
-Cities generate thousands of service requests through 311 systems.
-However, this information is difficult for residents to explore and understand.
+Cities receive thousands of civic complaints through 311 systems. These reports include issues such as potholes, water leaks, garbage collection delays, streetlight failures, and infrastructure damage.
 
-Citizens often cannot easily answer questions like:
+However, extracting meaningful insights from these complaints is difficult. Civic datasets are often large, unstructured, and hard to explore. City officials and citizens may struggle to quickly identify patterns such as:
 
-* What are the most common complaints in my area?
-* Is my neighborhood being serviced efficiently?
-* Are issues improving over time?
+* Which complaints are increasing?
+* Which neighborhoods are most affected?
+* Which agencies handle the majority of requests?
+* Are certain infrastructure problems recurring?
 
-Civic Copilot helps bridge that gap.
-
----
+Without clear insights, it becomes harder to prioritize infrastructure repairs and respond to emerging civic issues.
 
 ## Solution
 
-Civic Copilot combines **data retrieval, AI summarization, and civic analytics** to make public service data accessible.
+Civic Copilot is a lightweight AI-assisted analytics dashboard that helps explore civic complaint data using **search, filters, and automated insights**.
 
-The system:
+The platform allows users to:
 
-1. Retrieves relevant 311 service requests using **semantic search**
-2. Generates **AI-powered summaries**
-3. Visualizes patterns through **interactive charts**
+* Search complaints using natural language queries
+* Filter complaints by issue type or location
+* Visualize trends through charts
+* Automatically generate insights about complaint patterns
+* Monitor potential civic signals from external sources
 
-This enables residents, journalists, and policymakers to quickly understand local civic conditions.
-
----
+By combining **machine learning search with simple analytics**, Civic Copilot helps transform raw complaint data into actionable information.
 
 ## Key Features
 
-### AI Civic Search
+### Natural Language Complaint Search
 
-Users ask questions in natural language and the system retrieves the most relevant civic records.
+Users can type queries such as:
 
-### Automated Civic Summary
+* "pothole complaints"
+* "water leak issues"
+* "garbage collection problems"
 
-The system generates a clear explanation of patterns found in the data.
+The system uses **TF-IDF vectorization and cosine similarity** to retrieve the most relevant complaints from the dataset.
 
-### Resolution Rate Comparison
+### Interactive Civic Dashboard
 
-Compares local neighborhood performance against city-wide averages.
+The dashboard enables users to explore the data through filters and visualizations.
 
-### Civic Data Visualization
+Users can filter results by:
 
-Three analytics charts help users understand trends:
+* Complaint Type
+* Neighborhood / Location
 
-* Resolution rate comparison
-* Top complaint categories
-* Monthly complaint trends
+The dashboard dynamically updates analytics based on the selected filters.
 
----
+### Data Visualizations
 
-## Technology Stack
+Civic Copilot automatically generates charts that help reveal patterns in civic complaints.
 
-* **Python**
-* **Flask**
-* **Pandas**
-* **Scikit-learn (TF-IDF semantic search)**
-* **Matplotlib (analytics charts)**
-* **Open Data (311 Service Requests Dataset)**
+Bar charts highlight the most common complaint categories.
+Pie charts display the distribution of complaints across issue types or neighborhoods.
 
----
+These visualizations make it easier to identify emerging infrastructure problems.
+
+### Automated AI Insights
+
+After each search or filter operation, the system generates a short summary describing key findings such as:
+
+* The most frequent complaint type
+* The most affected neighborhood
+* The agency responsible for handling the issue
+
+This provides quick situational awareness for city officials.
+
+### External Civic Signals (Bright Data Integration)
+
+The platform demonstrates how external civic discussions could be monitored using Bright Data APIs.
+
+This feature shows how online discussions about city problems can complement official complaint datasets.
+
+## Architecture
+
+The system uses a simple architecture designed for rapid development and demonstration.
+
+Frontend:
+HTML templates rendered through Flask.
+
+Backend:
+Flask web server handling routes, filters, and search queries.
+
+Data Processing:
+Pandas for dataset loading and filtering.
+
+Machine Learning:
+TF-IDF Vectorizer and Cosine Similarity from Scikit-learn for natural language complaint search.
+
+Visualization:
+Matplotlib for dynamically generating charts.
+
+External Signals:
+Bright Data API integration for monitoring civic discussions.
 
 ## Project Structure
 
 ```
-civic_copilot
+CivicCopilot
 │
 ├── app.py
-├── requirements.txt
-├── README.md
 │
 ├── data
-│   ├── raw
 │   └── processed
+│       └── cleaned_311.csv
 │
 ├── templates
-│   └── index.html
+│   ├── home.html
+│   ├── dashboard.html
+│   ├── montgomery.html
+│   └── brightdata.html
 │
 ├── static
-│   └── charts
+│   └── (generated charts)
 │
-└── venv
+└── README.md
 ```
 
----
+Charts generated by the application are automatically saved inside the **static** folder.
 
-## How to Run the Project
+## Installation
 
-Clone the repository:
+Clone the project or download the repository.
 
-```
-git clone https://github.com/nsreekara-star/civic-copilot.git
-cd civic-copilot
-```
-
-Create a virtual environment:
+Install the required Python libraries:
 
 ```
-python -m venv venv
-venv\Scripts\activate
+pip install flask pandas scikit-learn matplotlib requests
 ```
 
-Install dependencies:
+Ensure the dataset exists at:
 
 ```
-pip install -r requirements.txt
+data/processed/cleaned_311.csv
 ```
 
 Run the application:
@@ -130,60 +146,50 @@ Run the application:
 python app.py
 ```
 
-Then open the browser:
+Then open a browser and navigate to:
 
 ```
 http://127.0.0.1:5000
 ```
 
----
+## Demo Flow
 
-## Example Queries
+A typical demonstration of Civic Copilot follows this sequence:
 
-* Noise complaints in South Baltimore
-* Water issues near downtown
-* Sanitation complaints in Baltimore
-* Animal control requests
+1. Open the homepage to view high-level civic metrics.
+2. Navigate to the dashboard.
+3. Enter a search query such as "pothole".
+4. Explore charts showing complaint distribution.
+5. Apply filters by complaint type or neighborhood.
+6. Review the AI-generated insight summarizing the results.
+7. Visit the Montgomery page to see dataset analytics.
+8. View the Bright Data page to observe potential civic signals.
 
----
+## Impact
 
-## Hackathon
+Civic Copilot demonstrates how simple machine learning and data visualization techniques can help:
 
-Project created for:
+* Improve transparency in civic data
+* Identify infrastructure problems earlier
+* Support data-driven decision making
+* Enable citizens to better understand city issues
 
-**Worldwide Vibes Hackathon 2026**
-
-Category:
-**Civic Access & Community Communication**
-
----
-
-## Author
-
-S. Sreekara Narayana
-EEE 2nd Year
-MVSR Engineering College
-GitHub: https://github.com/nsreekara-star
-
----
+Even lightweight AI tools can significantly enhance the usability of public civic datasets.
 
 ## Future Improvements
 
-* Live city data scraping
-* Real-time civic alerts
-* AI-powered sentiment tracking from public discussions
-* Integration with official city dashboards
+Future versions of Civic Copilot could include:
 
----
+* Interactive maps for complaint hotspots
+* Real-time civic complaint ingestion
+* Advanced NLP for improved query understanding
+* Predictive analytics for infrastructure risk detection
+* Automated alerts for rising complaint trends
 
-## License
+## Hackathon Context
 
-Open-source project for learning and civic innovation.
+This project was developed as part of a hackathon focused on building data-driven civic technology solutions.
 
-## Team
+The goal was to demonstrate how **AI-assisted search and analytics** can transform public complaint datasets into actionable insights.
 
-**Team Name:** Synapse Labs
-**Participant:** S. Sreekara Narayana
-**Role:** Developer / AI Engineer
-
-MVSR Engineering College – EEE 2nd Year
+Civic Copilot highlights the potential of combining **open civic data with machine learning** to build smarter and more responsive cities.

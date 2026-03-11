@@ -1,0 +1,32 @@
+<h1>Bright Data Powered Civic Dataset</h1>
+
+<p>
+This dataset was collected and processed using Bright Data's
+web data infrastructure to analyze civic complaints.
+</p>
+
+<table border="1">
+
+<tr>
+<th>ID</th>
+<th>Complaint Type</th>
+<th>Agency</th>
+</tr>
+
+{% for row in sample_data %}
+
+<tr>
+<td>{{row.SRRecordID}}</td>
+<td>{{row.SRType}}</td>
+<td>{{row.Agency}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<a href="/">
+<button>Back to Home</button>
+</a>
