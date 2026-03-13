@@ -1,195 +1,207 @@
 # Civic Copilot
 
-**AI-Assisted Civic Complaint Intelligence Platform**
+### AI-Assisted Civic Complaint Intelligence Platform
 
-## Problem
+![Python](https://img.shields.io/badge/Python-3.x-blue)
+![Framework](https://img.shields.io/badge/Framework-Flask-green)
+![Status](https://img.shields.io/badge/Project-Demo-orange)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-Cities receive thousands of civic complaints through 311 systems. These reports include issues such as potholes, water leaks, garbage collection delays, streetlight failures, and infrastructure damage.
+## Overview
 
-However, extracting meaningful insights from these complaints is difficult. Civic datasets are often large, unstructured, and hard to explore. City officials and citizens may struggle to quickly identify patterns such as:
+**Civic Copilot** is an AI-assisted platform designed to explore and analyze civic complaint datasets. The system helps transform large civic datasets into meaningful insights using search, filtering, and visual analytics.
 
-* Which complaints are increasing?
-* Which neighborhoods are most affected?
-* Which agencies handle the majority of requests?
-* Are certain infrastructure problems recurring?
+Cities often receive thousands of complaints related to infrastructure issues such as potholes, water leaks, garbage collection delays, and streetlight failures. These datasets are typically large and difficult to interpret quickly.
 
-Without clear insights, it becomes harder to prioritize infrastructure repairs and respond to emerging civic issues.
+Civic Copilot simplifies this process by allowing users to search complaints, explore categories, and visualize patterns through analytics dashboards.
 
-## Solution
+---
 
-Civic Copilot is a lightweight AI-assisted analytics dashboard that helps explore civic complaint data using **search, filters, and automated insights**.
+## Demo Video
 
-The platform allows users to:
+Project demonstration:
 
-* Search complaints using natural language queries
-* Filter complaints by issue type or location
-* Visualize trends through charts
-* Automatically generate insights about complaint patterns
-* Monitor potential civic signals from external sources
+https://drive.google.com/file/d/1vhls-0CZ3_bQ1hCgm4gtNIEDXxOHE0ps/view
 
-By combining **machine learning search with simple analytics**, Civic Copilot helps transform raw complaint data into actionable information.
+The demo walks through:
+
+* Homepage overview
+* Civic complaint dashboard
+* Top complaint category exploration
+* AI-generated insights
+* Visual analytics
+* Montgomery dataset analysis
+* External civic signal exploration
+
+---
 
 ## Key Features
 
-### Natural Language Complaint Search
+### Civic Complaint Search
 
-Users can type queries such as:
+Users can search and explore civic complaints using a simple interface.
 
-* "pothole complaints"
-* "water leak issues"
-* "garbage collection problems"
+### Complaint Category Insights
 
-The system uses **TF-IDF vectorization and cosine similarity** to retrieve the most relevant complaints from the dataset.
+The platform identifies the most frequent complaint categories within the dataset.
 
-### Interactive Civic Dashboard
+### AI Insight Generation
 
-The dashboard enables users to explore the data through filters and visualizations.
+The system analyzes filtered results and generates short summaries highlighting patterns in civic complaints.
 
-Users can filter results by:
+### Visual Analytics
 
-* Complaint Type
-* Neighborhood / Location
+Charts and graphs display complaint distributions and trends.
 
-The dashboard dynamically updates analytics based on the selected filters.
+### Dataset Exploration
 
-### Data Visualizations
+The project demonstrates structured civic data analysis using the Montgomery civic complaint dataset.
 
-Civic Copilot automatically generates charts that help reveal patterns in civic complaints.
+### External Civic Signals
 
-Bar charts highlight the most common complaint categories.
-Pie charts display the distribution of complaints across issue types or neighborhoods.
+The platform demonstrates how external civic signals could complement official datasets.
 
-These visualizations make it easier to identify emerging infrastructure problems.
+---
 
-### Automated AI Insights
+## System Architecture
 
-After each search or filter operation, the system generates a short summary describing key findings such as:
+Basic workflow:
 
-* The most frequent complaint type
-* The most affected neighborhood
-* The agency responsible for handling the issue
+User Query
+↓
+Flask Web Application
+↓
+Data Processing (Pandas)
+↓
+Similarity Search (TF-IDF + Cosine Similarity)
+↓
+AI Insight Generation
+↓
+Visual Analytics
 
-This provides quick situational awareness for city officials.
-
-### External Civic Signals (Bright Data Integration)
-
-The platform demonstrates how external civic discussions could be monitored using Bright Data APIs.
-
-This feature shows how online discussions about city problems can complement official complaint datasets.
-
-## Architecture
-
-The system uses a simple architecture designed for rapid development and demonstration.
-
-Frontend:
-HTML templates rendered through Flask.
-
-Backend:
-Flask web server handling routes, filters, and search queries.
-
-Data Processing:
-Pandas for dataset loading and filtering.
-
-Machine Learning:
-TF-IDF Vectorizer and Cosine Similarity from Scikit-learn for natural language complaint search.
-
-Visualization:
-Matplotlib for dynamically generating charts.
-
-External Signals:
-Bright Data API integration for monitoring civic discussions.
+---
 
 ## Project Structure
 
-```
-CivicCopilot
-│
-├── app.py
-│
-├── data
-│   └── processed
-│       └── cleaned_311.csv
-│
-├── templates
-│   ├── home.html
-│   ├── dashboard.html
-│   ├── montgomery.html
-│   └── brightdata.html
-│
-├── static
-│   └── (generated charts)
-│
-└── README.md
-```
+civic-copilot
 
-Charts generated by the application are automatically saved inside the **static** folder.
+app.py
 
-## Installation
+data
+    dataset.csv
 
-Clone the project or download the repository.
+templates
+    index.html
+    dashboard.html
+    montgomery.html
+    brightdata.html
 
-Install the required Python libraries:
+static
+    css
+    js
+    images
 
-```
-pip install flask pandas scikit-learn matplotlib requests
-```
+README.md
 
-Ensure the dataset exists at:
+---
 
-```
-data/processed/cleaned_311.csv
-```
+## Technologies Used
 
-Run the application:
+Python
+Flask
+HTML / CSS
+JavaScript
+Pandas
+Scikit-learn
+Matplotlib
 
-```
+The system uses **TF-IDF vectorization** and **cosine similarity** to enable intelligent complaint search and analysis.
+
+---
+
+## Running the Project Locally
+
+### 1 Install dependencies
+
+pip install flask pandas scikit-learn matplotlib requests beautifulsoup4
+
+### 2 Run the application
+
 python app.py
-```
 
-Then open a browser and navigate to:
+### 3 Live Demo
 
-```
-http://127.0.0.1:5000
-```
+The project is deployed and accessible online:
 
-## Demo Flow
+https://sreekara.pythonanywhere.com
 
-A typical demonstration of Civic Copilot follows this sequence:
 
-1. Open the homepage to view high-level civic metrics.
-2. Navigate to the dashboard.
-3. Enter a search query such as "pothole".
-4. Explore charts showing complaint distribution.
-5. Apply filters by complaint type or neighborhood.
-6. Review the AI-generated insight summarizing the results.
-7. Visit the Montgomery page to see dataset analytics.
-8. View the Bright Data page to observe potential civic signals.
+---
 
-## Impact
+## Deployment
 
-Civic Copilot demonstrates how simple machine learning and data visualization techniques can help:
+The project is deployed using the Python hosting platform **PythonAnywhere**.
 
-* Improve transparency in civic data
-* Identify infrastructure problems earlier
-* Support data-driven decision making
-* Enable citizens to better understand city issues
+Deployment steps:
 
-Even lightweight AI tools can significantly enhance the usability of public civic datasets.
+1 Upload project files to PythonAnywhere
+2 Configure a Flask web application
+3 Update the WSGI configuration to point to `app.py`
+4 Install required dependencies
+5 Reload the web app
 
-## Future Improvements
+---
 
-Future versions of Civic Copilot could include:
+## Dataset
 
-* Interactive maps for complaint hotspots
-* Real-time civic complaint ingestion
-* Advanced NLP for improved query understanding
-* Predictive analytics for infrastructure risk detection
-* Automated alerts for rising complaint trends
+The project demonstrates civic complaint analysis using a dataset inspired by Montgomery County civic complaints.
 
-## Hackathon Context
+Example dataset fields include:
 
-This project was developed as part of a hackathon focused on building data-driven civic technology solutions.
+* Complaint category
+* Location
+* Responsible department
+* Description
+* Status
 
-The goal was to demonstrate how **AI-assisted search and analytics** can transform public complaint datasets into actionable insights.
+---
 
-Civic Copilot highlights the potential of combining **open civic data with machine learning** to build smarter and more responsive cities.
+## Hackathon Submission Overview
+
+### Problem
+
+Modern cities receive thousands of civic complaints related to infrastructure issues such as potholes, water leaks, garbage collection delays, and streetlight failures.
+
+Although these datasets are publicly available, they are often large and difficult to analyze quickly.
+
+---
+
+### Solution
+
+**Civic Copilot** provides a simple AI-assisted platform that helps users explore civic complaint datasets using search and visual analytics.
+
+The platform allows users to:
+
+* search complaints
+* explore top complaint categories
+* view charts and analytics
+* generate automated insight summaries
+
+---
+
+### Impact
+
+Platforms like Civic Copilot can help:
+
+* improve transparency in civic infrastructure reporting
+* help administrators identify recurring problems
+* support research using civic datasets
+* encourage data-driven decision making
+
+---
+
+## Author
+
+**S. Sreekara Narayana**
+Electrical and Electronics Engineering
+MVSR Engineering College
